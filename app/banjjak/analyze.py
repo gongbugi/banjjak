@@ -32,6 +32,7 @@ AI_METHOD = "ai-v3"
 RANKED = 50                      # 화면에 보이는 순위만 분석한다
 RECHECK = timedelta(days=1)      # README가 바뀌었나는 하루 한 번까지만 본다
 MAX_README = 300_000             # 아주 긴 README는 앞부분만 저장 · 분석한다
+NO_README = "README 없음"        # 분석할 입력이 없다 (GitHub가 지운 레포도 404). 분석 성공률에서 뺀다
 
 
 class NotFound(Exception):
@@ -235,7 +236,7 @@ def analyze_once(fetch_readme, conn, now):
             readme = fetch_readme(repo["full_name"])
             readme["content"] = readme["content"].replace("\x00", "")   # Postgres text는 NUL을 못 담는다 (UTF-16 README)
         except NotFound:
-            _record_failure(conn, repo["id"], now, "README 없음")
+            _record_failure(conn, repo["id"], now, NO_README)
             failed += 1
             continue
         except Exception as e:   # 네트워크 · 한도 초과 등: 실패로 남기고 다음 레포로

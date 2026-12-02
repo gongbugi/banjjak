@@ -5,7 +5,7 @@ from sqlalchemy import func, select, union_all
 from sqlalchemy.dialects.postgresql import distinct_on
 
 from banjjak import db
-from banjjak.analyze import AI_METHOD, CATEGORY_NAMES, METHOD, NOTE_NAMES
+from banjjak.analyze import AI_METHOD, CATEGORY_NAMES, METHOD, NO_README, NOTE_NAMES
 from banjjak.collect import WINDOW_DAYS
 
 KST = timezone(timedelta(hours=9))   # 한국은 서머타임이 없어 고정 오프셋으로 충분하다
@@ -82,10 +82,12 @@ def weekly_tally(conn, now):
 
 
 def success_ratio(conn, now):
-    """최근 24시간 분석 성공 비율. 분석이 없었으면 None (지표를 내지 않는다)."""
+    """최근 24시간 분석 성공 비율. 분석이 없었으면 None (지표를 내지 않는다).
+    README 없음은 뺀다: 분석기 고장이 아니라 입력이 없는 것이고, 순위에 남은 지워진 스팸 레포가 날마다 또 실패로 쌓인다 (11-11 · 12-02 경보)"""
     a = db.analyses
     ok, total = conn.execute(select(func.count().filter(a.c.ok), func.count())
-                             .where(a.c.method == METHOD, a.c.analyzed_at > now - timedelta(hours=24))).one()
+                             .where(a.c.method == METHOD, a.c.analyzed_at > now - timedelta(hours=24),
+                                    a.c.error.is_distinct_from(NO_README))).one()   # 성공은 error가 NULL이라 != 를 쓰면 빠진다
     return ok / total if total else None
 
 

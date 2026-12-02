@@ -149,5 +149,9 @@ def test_panel_lists_todays_entrants_and_rows_show_the_day(monkeypatch):
 def test_success_ratio_metric(monkeypatch):
     monkeypatch.setattr(main, "_now", lambda: NOW)
     assert "banjjak_analysis_success_ratio " not in generate_latest(REGISTRY).decode()   # 분석이 없으면 안 낸다
-    _seed_and_analyze()                                                                   # 성공 2 · 실패 1
-    assert "banjjak_analysis_success_ratio 0.666" in generate_latest(REGISTRY).decode()
+    _seed_and_analyze()                                                                   # 성공 2 · README 없음 1
+    assert "banjjak_analysis_success_ratio 1.0" in generate_latest(REGISTRY).decode()     # README 없음은 세지 않는다
+    with db.engine().begin() as conn:
+        conn.execute(insert(db.analyses).values(repo_id=3, method=METHOD, analyzed_at=NOW, checked_at=NOW,
+                                                ok=False, error="README 가져오기 실패: timed out"))
+    assert "banjjak_analysis_success_ratio 0.666" in generate_latest(REGISTRY).decode()   # 다른 실패는 센다
