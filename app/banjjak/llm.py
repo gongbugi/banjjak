@@ -34,7 +34,7 @@ DEADLINE = 90          # 진단 1건 (초)
 PRICES = {"claude-sonnet-5-5": (2.0, 2.5, 0.10, 10.0), "claude-haiku-5-5": (0.10, 0.125, 0.01, 0.50)}
 # ponytail: kind = 경보 종류 하나가 시간당 쓸 수 있는 진단 수. 한 종류가 하루 내내 울리면 하루 상한은 쓸 수 있다 (그날 LLM만 꺼지고 점검표는 돈다)
 CAPS = {"live": {"day": 1.0, "total": 3.0, "hour": 6, "kind": 2}, "replay": {"total": 4.0},
-        "card": {"day": 0.3, "total": 4.0}}   # card는 Postgres가 장부다 (banjjak.cardai)
+        "card": {"day": 0.3, "total": 8.0}}   # card는 Postgres가 장부다 (banjjak.cardai). 12-18에 $4를 다 써 12-23에 올렸다. 닿아도 알림은 없다
 
 # 장애 스위치의 이름들. 테이프의 자유 글에 있으면 그 건은 LLM에 보내지 않는다. delay는 흔한 말이라 넣지 않는다
 FORBIDDEN = ("FAULT", "web-fault", "fault.json", "error_rate")
