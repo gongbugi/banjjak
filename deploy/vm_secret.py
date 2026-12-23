@@ -1,4 +1,4 @@
-"""앱 VM의 비밀 파일 하나를 넣거나 바꾼다. 본인이 PC에서 돌린다 (터널 토큰 · 12-31 전 백업 SAS 갈기 등).
+"""앱 VM의 비밀 파일 하나를 넣거나 바꾼다. 본인이 PC에서 돌린다 (터널 토큰 등. 백업 SAS는 backup_sas.py가 발급까지 한다).
 
 사용 (레포 루트, PowerShell): app\\.venv\\Scripts\\python deploy\\vm_secret.py cloudflare-tunnel-token
 - 이름은 deploy/compose/compose.yaml의 secrets: 에 있는 것만. 값은 getpass라 화면 · 명령 인자 · 로그에 안 남는다

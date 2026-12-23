@@ -42,7 +42,7 @@ def vm_run(script, protected=None):
     out = subprocess.run([shutil.which("az"), "account", "get-access-token", "--query", "[subscription,accessToken]", "-o", "tsv"],
                          capture_output=True, check=True, text=True).stdout.split()
     sub, token = out[0], out[1]
-    path = f"/subscriptions/{sub}{VM}/runCommands/banjjak-{os.getpid()}?api-version=2026-04-01"
+    path = f"/subscriptions/{sub}{VM}/runCommands/banjjak-{time.time_ns()}?api-version=2026-04-01"   # 부를 때마다 새 이름: 지우기가 늦게 끝나 같은 이름은 409
     api(ARM, token, "PUT", path, {"location": "koreacentral", "properties": {
         "source": {"script": script}, "timeoutInSeconds": 300,
         "protectedParameters": [{"name": k, "value": v} for k, v in (protected or {}).items()]}})
